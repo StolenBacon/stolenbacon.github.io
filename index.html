@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Window &amp; Door Designer</title>
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--text:#1d2125;--muted:#667078;--line:#dcd8cf;--accent:#1f5f8b;--accentText:#fff;--wall:#e4ded2;--sill:#a9a69e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181b;--card:#1f2327;--text:#eceff1;--muted:#9aa4ab;--line:#343a40;--accent:#5fb0e6;--accentText:#0d1b26;--wall:#2b2f33;--sill:#575b60;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15181b;--card:#1f2327;--text:#eceff1;--muted:#9aa4ab;--line:#343a40;--accent:#5fb0e6;--accentText:#0d1b26;--wall:#2b2f33;--sill:#575b60;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
+header{max-width:1000px;margin:0 auto;padding:18px 16px 6px}
+h1{margin:0;font-size:1.35rem}
+header p{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+.wrap{max-width:1000px;margin:0 auto;padding:12px 16px;display:grid;gap:14px}
+@media(min-width:820px){.wrap{grid-template-columns:1fr 1fr;align-items:start}.stage{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stage svg{display:block;width:100%;height:auto;border-radius:10px;max-height:62vh}
+.cap{margin:8px 0 0;text-align:center;color:var(--muted);font-size:.9rem}
+.grp{margin:0 0 18px}
+.grp:last-child{margin:0}
+h2{margin:0 0 8px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:.95rem;cursor:pointer}
+.chip small{color:var(--muted);font-size:.78rem}
+.chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;font-weight:600}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.3);display:inline-block}
+.note{margin:6px 0 0;color:var(--muted);font-size:.85rem}
+.sl{display:flex;align-items:center;gap:10px;margin:6px 0}
+.sl label{width:56px;font-size:.92rem}
+.sl input{flex:1;accent-color:var(--accent)}
+.sl output{width:78px;text-align:right;font-variant-numeric:tabular-nums;font-size:.92rem}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.row span:last-child{font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar .t{font-size:.8rem;color:var(--muted);line-height:1.2}
+.bar b{display:block;font-size:1.4rem;color:var(--text)}
+.btn{padding:12px 18px;border:0;border-radius:12px;background:var(--accent);color:var(--accentText);font:inherit;font-weight:600;cursor:pointer}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--text);color:var(--bg);padding:10px 14px;border-radius:10px;text-align:center;font-size:.9rem;display:none}
+</style>
+</head>
+<body>
+<header><h1>Window &amp; Door Designer</h1><p>Design your own and see the price update as you go.</p></header>
+<main class="wrap">
+<section class="card stage">
+<svg id="svg" viewBox="0 0 320 370" role="img" aria-label="Preview of your design">
+<defs>
+<linearGradient id="g-clear" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9d8ee"/><stop offset="1" stop-color="#dff2fa"/></linearGradient>
+<linearGradient id="g-frosted" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfe8ec"/><stop offset="1" stop-color="#f4f8fa"/></linearGradient>
+<linearGradient id="g-tinted" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f6d76"/><stop offset="1" stop-color="#8e9ca5"/></linearGradient>
+<linearGradient id="g-triple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b5e0f0"/><stop offset="1" stop-color="#e6f6fc"/></linearGradient>
+<pattern id="frost" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#fff" opacity=".7"/><circle cx="3" cy="3" r=".8" fill="#fff" opacity=".5"/></pattern>
+</defs>
+<rect width="320" height="370" style="fill:var(--wall)"/>
+<g id="art"></g>
+</svg>
+<p class="cap" id="cap"></p>
+</section>
+<section class="card">
+<div class="grp"><h2>Product</h2><div class="chips" id="type"></div></div>
+<div class="grp"><h2>Style</h2><div class="chips" id="style"></div></div>
+<div class="grp"><h2>Size</h2>
+<div class="sl"><label for="w">Width</label><input type="range" id="w"><output id="wv"></output></div>
+<div class="sl"><label for="h">Height</label><input type="range" id="h"><output id="hv"></output></div></div>
+<div class="grp"><h2>Colour</h2><div class="chips" id="colour"></div></div>
+<div class="grp"><h2>Glass</h2><div class="chips" id="glass"></div></div>
+<div class="grp"><h2>Hinges</h2><div class="chips" id="hinge"></div><p class="note" id="hnote"></p></div>
+<div class="grp"><h2>Hardware finish</h2><div class="chips" id="finish"></div></div>
+<div class="grp"><h2>Lock</h2><div class="chips" id="lock"></div><p class="note" id="lnote"></p></div>
+<div class="grp"><h2>Price breakdown</h2><div id="rows"></div></div>
+</section>
+</main>
+<div id="msg"></div>
+<div class="bar"><div class="t">Estimated price<br>inc. VAT<b id="tot"></b></div><button class="btn" id="quote">Request quote</button></div>
+<script>
+const $=s=>document.querySelector(s);
+const WS=[['fixed','Fixed',180],['casement','Casement',260],['double','Double casement',300],['sash','Sash',380]];
+const DS=[['solid','Solid panel',420],['half','Half glazed',520],['full','Full glazed',580],['french','French doors',700]];
+const COL=[['white','White','#f4f4f0',0],['anthracite','Anthracite grey','#3b4246',.12],['black','Black','#1b1b1d',.12],['oak','Golden oak','#a8742f',.18],['green','Racing green','#2f5a45',.1],['blue','Heritage blue','#2d4a73',.1]];
+const GLS=[['clear','Clear double',0],['frosted','Frosted privacy',35],['tinted','Grey tinted',45],['triple','Clear triple',90]];
+const FIN=[['chrome','Chrome','#b9bfc6',0,0],['black','Black','#26282b',6,8],['brass','Brass','#c9a24a',14,20]];
+const LCK=[['standard','Standard lock',0],['multi','Multi-point lock',85],['smart','Smart keypad',260]];
+const CFG={window:{w:[400,2400,50],h:[400,2000,50],dw:900,dh:1200,ds:'casement'},door:{w:[700,1300,10],h:[1900,2200,10],dw:900,dh:2100,ds:'half'}};
+const S={type:'window',style:'casement',colour:'white',glass:'clear',hinge:'left',finish:'chrome',lock:'standard',w:900,h:1200};
+const money=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const styles=()=>S.type=='door'?DS:WS;
+function shade(hex,a){const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(a>0?v+(255-v)*a:v*(1+a))));return '#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
+function mk(id,items,fn){const el=$('#'+id);el.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.v=it[0];b.innerHTML=fn?fn(it):it[1];b.onclick=()=>{S[id]=it[0];render()};el.appendChild(b)})}
+function info(){const s=S.style;return{hinges:{fixed:0,casement:2,double:4,sash:0,solid:3,half:3,full:3,french:6}[s],handles:{fixed:0,casement:1,double:2,sash:1,solid:1,half:1,full:1,french:2}[s],side:['casement','solid','half','full'].includes(s),gf:{solid:0,half:.5}[s]??1}}
+function price(){const i=info(),a=S.w*S.h/1e6,st=styles().find(x=>x[0]==S.style),col=COL.find(x=>x[0]==S.colour),gl=GLS.find(x=>x[0]==S.glass),fin=FIN.find(x=>x[0]==S.finish),lk=LCK.find(x=>x[0]==S.lock);
+const base=Math.max(a,.5)*st[2];
+const L=[['Frame & glazing',base],['Colour',base*col[3]],['Glass',a*i.gf*gl[2]],['Hardware finish',i.hinges*fin[3]+i.handles*fin[4]],['Lock',i.handles?lk[2]:0]].map(x=>[x[0],Math.round(x[1])]);
+return{L,total:L.reduce((s,x)=>s+x[1],0)}}
+function glassSvg(x,y,w,h){const g=S.glass;let r=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#g-${g})" stroke="rgba(0,0,0,.35)"/>`;
+if(g=='frosted')r+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#frost)"/>`;
+if(g=='triple'&&w>16&&h>16)r+=`<rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" fill="none" stroke="#fff" stroke-opacity=".7"/><rect x="${x+6}" y="${y+6}" width="${w-12}" height="${h-12}" fill="none" stroke="#fff" stroke-opacity=".45"/>`;
+return r+`<polygon points="${x+w*.1},${y+h} ${x+w*.45},${y} ${x+w*.62},${y} ${x+w*.27},${y+h}" fill="#fff" opacity=".22"/>`}
+function draw(){
+const i=info(),col=COL.find(x=>x[0]==S.colour),fin=FIN.find(x=>x[0]==S.finish),c=col[2],ed=shade(c,-.4),fc=fin[2],fe=shade(fc,-.5),st=S.style,door=S.type=='door';
+const sc=Math.min(250/S.w,300/S.h),pw=S.w*sc,ph=S.h*sc,x0=(320-pw)/2,y0=(340-ph)/2+8,t=Math.max(8,Math.min(pw,ph)*.07);
+const ix=x0+t,iy=y0+t,iw=pw-2*t,ih=ph-2*t;
+let o=`<rect x="${x0-5}" y="${y0+ph}" width="${pw+10}" height="5" style="fill:var(--sill)"/><rect x="${x0}" y="${y0}" width="${pw}" height="${ph}" rx="2" fill="${c}" stroke="${ed}"/><rect x="${ix-1}" y="${iy-1}" width="${iw+2}" height="${ih+2}" fill="none" stroke="${ed}" stroke-opacity=".6"/>`;
+const kind={casement:'glass',double:'glass',solid:'solid',half:'half',full:'glass',french:'glass',sash:'glass'}[st];
+function panels(x,y,w,h,cols,rows,s){const g=s*.7,pw=(w-g*(cols-1))/cols,ph=(h-g*(rows-1))/rows;let r='';for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){const px=x+a*(pw+g),py=y+b*(ph+g);r+=`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="${shade(c,-.07)}" stroke="${shade(c,-.3)}"/><rect x="${px+3}" y="${py+3}" width="${Math.max(0,pw-6)}" height="${Math.max(0,ph-6)}" fill="none" stroke="${shade(c,.3)}" stroke-opacity=".7"/>`}return r}
+function leaf(l,sash){const s=Math.max(5,Math.min(l.w,l.h)*.1),ax=l.x+s,ay=l.y+s,aw=l.w-2*s,ah=l.h-2*s;
+let r=`<rect x="${l.x}" y="${l.y}" width="${l.w}" height="${l.h}" fill="${c}" stroke="${ed}"/>`;
+if(kind=='glass')r+=glassSvg(ax,ay,aw,ah);
+if(kind=='solid')r+=panels(ax,ay,aw,ah,2,2,s);
+if(kind=='half'){const gh=ah*.5;r+=glassSvg(ax,ay,aw,gh)+panels(ax,ay+gh+s*.7,aw,ah-gh-s*.7,2,1,s)}
+if(!door&&l.hs&&(st=='casement'||st=='double')){const hx=l.hs=='left'?ax+aw:ax,gx=l.hs=='left'?ax:ax+aw;r+=`<polyline points="${hx},${ay} ${gx},${ay+ah/2} ${hx},${ay+ah}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-dasharray="4 3"/>`}
+if(l.hs){const n=i.hinges/(st=='double'||st=='french'?2:1),fs=n==2?[.2,.8]:[.12,.5,.88],hx=l.hs=='left'?l.x-2.5:l.x+l.w-2.5;fs.forEach(f=>{r+=`<rect x="${hx}" y="${l.y+l.h*f-6.5}" width="5" height="13" rx="1.5" fill="${fc}" stroke="${fe}"/>`})}
+if(sash){if(l.low)r+=`<rect x="${l.x+l.w/2-11}" y="${l.y+s/2-2}" width="22" height="4" rx="2" fill="${fc}" stroke="${fe}"/>`}
+else if(i.handles){const side=l.hs=='left'?'r':'l',hx=side=='r'?l.x+l.w-s/2-2:l.x+s/2-2,hy=l.y+l.h*(door?.52:.5)-12;
+if(S.lock=='multi')r+=`<line x1="${hx+2}" y1="${l.y+s}" x2="${hx+2}" y2="${l.y+l.h-s}" stroke="${fc}" stroke-width="1.6"/>`;
+if(S.lock=='smart')r+=`<rect x="${hx-3}" y="${hy-24}" width="10" height="17" rx="2" fill="#1c1f23" stroke="#000"/><circle cx="${hx+2}" cy="${hy-19}" r="1" fill="#7dd3a0"/><circle cx="${hx+2}" cy="${hy-15}" r="1" fill="#7dd3a0"/><circle cx="${hx+2}" cy="${hy-11}" r="1" fill="#7dd3a0"/>`;
+r+=`<rect x="${hx}" y="${hy}" width="4" height="24" rx="2" fill="${fc}" stroke="${fe}"/>`}
+return r}
+if(st=='fixed')o+=glassSvg(ix,iy,iw,ih);
+else if(st=='sash')o+=leaf({x:ix,y:iy,w:iw,h:ih/2+2},1)+leaf({x:ix,y:iy+ih/2-2,w:iw,h:ih/2+2,low:1},1);
+else if(st=='double'||st=='french')o+=leaf({x:ix,y:iy,w:iw/2,h:ih,hs:'left'})+leaf({x:ix+iw/2,y:iy,w:iw/2,h:ih,hs:'right'});
+else o+=leaf({x:ix,y:iy,w:iw,h:ih,hs:S.hinge});
+$('#art').innerHTML=o}
+function render(){
+const i=info();
+for(const k of['type','style','colour','glass','hinge','finish','lock'])document.querySelectorAll('#'+k+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[k]));
+document.querySelectorAll('#hinge .chip').forEach(b=>b.disabled=!i.side);
+document.querySelectorAll('#finish .chip').forEach(b=>b.disabled=!(i.hinges||i.handles));
+document.querySelectorAll('#lock .chip').forEach(b=>b.disabled=!i.handles);
+$('#hnote').textContent=i.side?'':S.style=='fixed'?'Fixed units have no hinges.':S.style=='sash'?'Sash windows slide, so no hinges are needed.':'Hinged on both outer edges.';
+$('#lnote').textContent=i.handles?'':'Fixed units have no lock.';
+$('#wv').textContent=S.w+' mm';$('#hv').textContent=S.h+' mm';$('#w').value=S.w;$('#h').value=S.h;
+draw();
+const p=price();
+$('#rows').innerHTML=p.L.map(x=>`<div class="row"><span>${x[0]}</span><span>${x[1]?money(x[1]):'Included'}</span></div>`).join('')+`<div class="row"><b>Total</b><b>${money(p.total)}</b></div>`;
+$('#tot').textContent=money(p.total);
+$('#cap').textContent=`${S.w} × ${S.h} mm · ${styles().find(x=>x[0]==S.style)[1]} · ${COL.find(x=>x[0]==S.colour)[1]}`}
+function setType(t){S.type=t;const c=CFG[t];Object.assign(S,{style:c.ds,w:c.dw,h:c.dh});
+if(t=='window'&&S.lock=='smart')S.lock='standard';
+mk('style',styles(),it=>`${it[1]} <small>£${it[2]}/m²</small>`);
+mk('lock',t=='door'?LCK:LCK.slice(0,2),it=>`${it[1]} <small>${it[2]?'+£'+it[2]:'Included'}</small>`);
+for(const k of['w','h']){const e=$('#'+k);e.min=c[k][0];e.max=c[k][1];e.step=c[k][2]}
+render()}
+mk('colour',COL,it=>`<i class="dot" style="background:${it[2]}"></i>${it[1]}${it[3]?` <small>+${Math.round(it[3]*100)}%</small>`:''}`);
+mk('glass',GLS,it=>`${it[1]} <small>${it[2]?'+£'+it[2]+'/m²':'Included'}</small>`);
+mk('hinge',[['left','Left'],['right','Right']]);
+mk('finish',FIN,it=>`<i class="dot" style="background:${it[2]}"></i>${it[1]}`);
+mk('type',[['window','Window'],['door','Door']]);
+document.querySelectorAll('#type .chip').forEach(b=>b.onclick=()=>setType(b.dataset.v));
+$('#w').oninput=e=>{S.w=+e.target.value;render()};
+$('#h').oninput=e=>{S.h=+e.target.value;render()};
+$('#quote').onclick=()=>{const m=$('#msg');m.textContent='This is a demo, so no quote was sent.';m.style.display='block';setTimeout(()=>m.style.display='none',2500)};
+setType('window');
+</script>
+</body>
+</html>
