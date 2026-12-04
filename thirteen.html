@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiến Lên</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#efe9dc;--fg:#2a2118;--felt:#1f6b52;--felt2:#154a39;--gold:#e8b341;--cw:min(58px,11vw);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14110d;--fg:#efe6d6;--felt:#17503f;--felt2:#0e342a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14110d;--fg:#efe6d6;--felt:#17503f;--felt2:#0e342a;color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:780px;margin:0 auto;padding:10px}
+h1{font:700 26px Georgia,"Times New Roman",serif;margin:4px 4px 8px;letter-spacing:.01em}
+h1 small{font:400 14px system-ui,sans-serif;opacity:.7;margin-left:8px}
+.felt{background:radial-gradient(ellipse at center,var(--felt),var(--felt2));border-radius:20px;padding:12px;color:#fff;display:grid;gap:10px;box-shadow:0 0 0 4px #6b4426 inset}
+.top{display:flex;justify-content:center}
+.mid{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:8px;align-items:center;min-height:180px}
+.cpu{background:rgba(0,0,0,.28);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}
+.cpu.on{outline:2px solid var(--gold)}
+.cpu em{color:var(--gold);font-style:normal}
+.backs{display:flex;padding-left:18px;min-height:36px}
+.backs i{width:26px;height:36px;margin-left:-18px;border-radius:4px;border:1px solid #fff;background:repeating-linear-gradient(45deg,#a3322a,#a3322a 4px,#c24a3f 4px,#c24a3f 8px)}
+.center{text-align:center;display:grid;gap:6px;justify-items:center}
+.trick{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.hint{opacity:.75}
+.card{--w:var(--cw);width:var(--w);height:calc(var(--w)*1.4);font-size:calc(var(--w)*.32);background:#fffdf6;color:#1a1a1a;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;line-height:1.05;box-shadow:0 1px 4px rgba(0,0,0,.45);user-select:none;flex:none}
+.card.red{color:#c0262d}
+.card span{font-size:1.2em}
+.sm{--w:calc(var(--cw)*.85)}
+.hand{display:flex;justify-content:center;padding:20px 6px 4px}
+.hand .card{margin-left:calc(var(--cw)*-.45);cursor:pointer;transition:transform .12s}
+.hand .card:first-child{margin-left:0}
+.hand .card.sel{transform:translateY(-16px);outline:3px solid var(--gold)}
+.status{text-align:center;min-height:22px}
+.msg{text-align:center;min-height:20px;color:var(--gold)}
+.btns{display:flex;gap:10px;justify-content:center}
+button{font:700 15px system-ui,sans-serif;padding:10px 26px;border:0;border-radius:999px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.primary{background:var(--gold);color:#2a1d05}
+.ghost{background:rgba(255,255,255,.2);color:#fff}
+details{margin:10px 4px;font-size:14px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:6px 0}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;z-index:9}
+.box{background:var(--bg);color:var(--fg);padding:26px 34px;border-radius:18px;text-align:center;display:grid;gap:12px}
+.box h2{font:700 28px Georgia,serif;margin:0}
+</style></head>
+<body><main>
+<h1>Tiến Lên<small>Thirteen · you vs 3 computers</small></h1>
+<div id="app"></div>
+<details><summary>How to play</summary>
+<p>Empty your hand first. Card order is 3 (lowest) up to A, then 2 (highest). Suits rank ♠ &lt; ♣ &lt; ♦ &lt; ♥.</p>
+<p>Play a single, pair, triple, four of a kind, a run of 3+ consecutive cards (no 2s), or 3+ consecutive pairs. To beat the table, play the same kind of combination with a higher top card.</p>
+<p>Chops: four of a kind or three consecutive pairs beats a single 2; four of a kind or four consecutive pairs beats a pair of 2s.</p>
+<p>If you pass, you’re out until the next round starts. The last player to play leads the next round.</p></details>
+</main>
+<script>
+const R=['3','4','5','6','7','8','9','10','J','Q','K','A','2'],S=['♠','♣','♦','♥'];
+const rk=c=>c>>2,st=c=>c&3;
+let H,turn,last,lastBy,passed,first=true,starter=0,over=false,sel=new Set(),msg='';
+const nm=p=>p?'CPU '+p:'You';
+function combos(a,k){if(k==1)return a.map(x=>[x]);const o=[];a.forEach((x,i)=>combos(a.slice(i+1),k-1).forEach(c=>o.push([x,...c])));return o}
+function classify(cs){const n=cs.length;if(!n)return null;const v=[...cs].sort((a,b)=>a-b),r=v.map(rk),top=v[n-1];
+ if(r.every(x=>x==r[0]))return n<=4?{t:'same',n,top}:null;
+ if(r.includes(12))return null;
+ if(n>=3&&r.every((x,i)=>!i||x==r[i-1]+1))return{t:'run',n,top};
+ if(n>=6&&n%2==0&&r.every((x,i)=>i%2?x==r[i-1]:(!i||x==r[i-1]+1)))return{t:'ds',n,top};
+ return null}
+function beats(c,p){if(!p)return true;if(c.t==p.t&&c.n==p.n)return c.top>p.top;
+ if(p.t=='same'&&rk(p.top)==12){const q=c.t=='same'&&c.n==4;
+  if(p.n==1)return q||(c.t=='ds'&&c.n==6);if(p.n==2)return q||(c.t=='ds'&&c.n==8)}
+ return false}
+const label=c=>c.t=='same'?['','single','pair','triple','four of a kind'][c.n]:c.t=='run'?'run of '+c.n:c.n/2+'-pair sequence';
+function cands(hand){const g={},o=[];hand.forEach(c=>(g[rk(c)]??=[]).push(c));
+ hand.forEach(c=>o.push([c]));
+ for(const r in g)for(let k=2;k<=4;k++)combos(g[r],k).forEach(x=>o.push(x));
+ for(let s=0;s<=10;s++){const run=[];for(let r=s;r<=11&&g[r];r++){run.push(r);
+  if(run.length>=3)g[r].forEach(c=>o.push([...run.slice(0,-1).map(q=>g[q][0]),c]))}}
+ for(let s=0;s<=10;s++){const run=[];for(let r=s;r<=11&&g[r]?.length>=2;r++){run.push(r);
+  if(run.length>=3)combos(g[r],2).forEach(p=>o.push([...run.slice(0,-1).flatMap(q=>g[q].slice(0,2)),...p]))}}
+ return o}
+function cpu(p){const h=H[p];let cs=cands(h).map(x=>({cards:x,...classify(x)})).filter(x=>x.t);
+ if(first)cs=cs.filter(x=>x.cards.includes(0));
+ const danger=H.some((x,i)=>i!=p&&x.length<=2);
+ if(last){cs=cs.filter(x=>beats(x,last));if(!cs.length)return null;
+  const ch=x=>x.t==last.t&&x.n==last.n?0:1;
+  cs.sort((a,b)=>ch(a)-ch(b)||a.top-b.top);const m=cs[0];
+  if(!danger&&h.length>6&&rk(m.top)==12&&Math.random()<.5)return null;return m}
+ const one=H.some((y,i)=>i!=p&&y.length==1);
+ const sc=x=>x.top-x.n*5+(x.cards.some(c=>rk(c)==12)?30:0)+(x.t=='same'&&x.n==4?40:0)+(x.n==1&&one?25:0);
+ return cs.sort((a,b)=>sc(a)-sc(b))[0]}
+function deal(){const d=[...Array(52).keys()];for(let i=51;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+ H=[0,1,2,3].map(i=>d.slice(i*13,i*13+13).sort((a,b)=>a-b));
+ if(first)starter=H.findIndex(h=>h.includes(0));
+ turn=starter;last=null;lastBy=starter;passed=[0,0,0,0];over=false;sel.clear();
+ msg=first?(starter?nm(starter)+' holds 3♠ and starts.':'You hold 3♠. Your first play must include it.'):'';loop()}
+function loop(){render();if(over||turn==0)return;setTimeout(()=>{const m=cpu(turn);m?play(turn,m.cards):pass(turn)},900)}
+function play(p,cs){const c=classify(cs);H[p]=H[p].filter(x=>!cs.includes(x));
+ last={...c,cards:[...cs].sort((a,b)=>a-b)};lastBy=p;first=false;sel.clear();msg=nm(p)+' played a '+label(c)+'.';
+ if(!H[p].length){over=true;render();return}advance(p)}
+function pass(p){passed[p]=1;msg=nm(p)+(p?' passed.':' passed.');advance(p)}
+function advance(p){let q=(p+1)%4;while(passed[q])q=(q+1)%4;
+ if(q==lastBy){last=null;passed=[0,0,0,0];msg+=' '+nm(q)+(q?' leads':' lead')+' a new round.'}
+ turn=q;loop()}
+function humanPlay(){if(turn||over)return;const cs=[...sel],c=classify(cs);
+ const err=m=>{msg=m;render()};
+ if(!c)return err('That isn’t a valid combination.');
+ if(first&&!cs.includes(0))return err('The first play must include 3♠.');
+ if(last&&!beats(c,last))return err('That doesn’t beat the cards on the table.');
+ play(0,cs)}
+const cardH=(c,cls='',a='')=>`<div class="card ${st(c)>1?'red':''} ${cls}" ${a}><b>${R[rk(c)]}</b><span>${S[st(c)]}</span></div>`;
+function render(){
+ const cb=i=>`<div class="cpu ${turn==i&&!over?'on':''}"><b>CPU ${i}</b><div class="backs">${'<i></i>'.repeat(Math.min(H[i].length,7))}</div><span>${H[i].length} cards</span>${passed[i]?'<em>passed</em>':'<span>&nbsp;</span>'}</div>`;
+ const mine=turn==0&&!over;
+ const st_=over?'':mine?(last?'Your turn':'Your turn: lead with anything'):nm(turn)+' is thinking…';
+ $('app').innerHTML=`<div class="felt">
+ <div class="top">${cb(2)}</div>
+ <div class="mid">${cb(1)}<div class="center">${last?`<div class="trick">${last.cards.map(c=>cardH(c,'sm')).join('')}</div><div>${nm(lastBy)}: ${label(last)}</div>`:'<div class="hint">Table is clear</div>'}</div>${cb(3)}</div>
+ <div class="msg">${msg}</div>
+ <div class="hand">${H[0].map(c=>cardH(c,sel.has(c)?'sel':'',`data-c="${c}"`)).join('')}</div>
+ <div class="status">${st_}</div>
+ <div class="btns"><button class="ghost" data-a="pass" ${mine&&last?'':'disabled'}>Pass</button><button class="primary" data-a="play" ${mine&&sel.size?'':'disabled'}>Play cards</button></div></div>
+ ${over?`<div class="ov"><div class="box"><h2>${H[0].length?nm(turn===undefined?0:lastBy)+' won':'You win!'}</h2><div>${H[0].length?'You still held '+H[0].length+' cards.':'You emptied your hand first.'}</div><button class="primary" data-a="new">Play again</button></div></div>`:''}`}
+const $=id=>document.getElementById(id);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-c]');
+ if(el&&!turn&&!over){const c=+el.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);msg='';render();return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a=='play')humanPlay();else if(a=='pass'){if(!turn&&!over&&last)pass(0)}else if(a=='new'){starter=lastBy;deal()}});
+deal();
+</script></body></html>
